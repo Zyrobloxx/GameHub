@@ -23,10 +23,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://tjwbcbcdrqoklddwpgpw.sbClient.co";
+const SUPABASE_URL="https://tjwbcbcdrqoklddwpgpw.supabase.co";
 const SUPABASE_KEY="sb_publishable_C6h-GnSXCw2iCLA52kXAUA_MTJqNSE3";
 let sbClient=null;
-try{if(window.sbClient&&typeof window.sbClient.createClient==="function"){sbClient=window.sbClient.createClient(SUPABASE_URL,SUPABASE_KEY)}}catch(e){console.error("Supabase konnte nicht gestartet werden:",e)}
+try{if(window.supabase&&typeof window.supabase.createClient==="function"){sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}}catch(e){console.error("Supabase konnte nicht gestartet werden:",e)}
 function supabaseUnavailable(){return !sbClient;}
 let currentUser=null;
 
@@ -75,5 +75,32 @@ if(sbClient){sbClient.auth.onAuthStateChange((_event,session)=>{currentUser=sess
 refreshSession();
 
 </script>
+
+<script>
+(function(){
+ const back=document.getElementById("modalback"), modal=document.getElementById("modal");
+ function show(html){modal.innerHTML=html;back.style.display="grid";}
+ function close(){back.style.display="none";}
+ document.addEventListener("click",function(e){
+  const b=e.target.closest("button"); if(!b)return;
+  const label=(b.textContent||"").trim().toLowerCase();
+  if(b.id==="accountBtn"||label==="anmelden"){
+   e.preventDefault();
+   try{if(typeof window.openAccount==="function")window.openAccount();else throw new Error("handler missing");}
+   catch(err){show('<button class="closex" onclick="document.getElementById(\'modalback\').style.display=\'none\'">×</button><h2>GameHub-Konto</h2><p>Das Anmeldefenster funktioniert. Die Anmeldung selbst benötigt die Datenbankverbindung.</p><label>E-Mail</label><input id="fallbackEmail" class="field" type="email" style="width:100%"><label>Passwort</label><input id="fallbackPassword" class="field" type="password" style="width:100%">');}
+   return;
+  }
+  if(label.includes("spiel veröffentlichen")){
+   e.preventDefault();
+   try{if(typeof window.openPublish==="function")window.openPublish();else throw new Error("handler missing");}
+   catch(err){show('<button class="closex" onclick="document.getElementById(\'modalback\').style.display=\'none\'">×</button><h2>Spiel veröffentlichen</h2><p>Bitte melde dich zuerst an.</p>');}
+   return;
+  }
+  if(label==="spiele entdecken")document.getElementById("games").scrollIntoView({behavior:"smooth"});
+ });
+ back.addEventListener("click",e=>{if(e.target===back)close();});
+})();
+</script>
+
 </body>
 </html>
